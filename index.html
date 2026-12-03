@@ -1,0 +1,1588 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Stopwatch & Spinwheel Challenge</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono untuk angka timer yang presisi -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=JetBrains+Mono:wght@700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-purple-dark: #180433;
+            --bg-purple-royal: #2d0b59;
+            --bg-purple-light: #431282;
+            --gold-primary: #ffd700;
+            --gold-amber: #f59e0b;
+            --gold-dark: #b45309;
+            --red-btn-top: #ff2a55;
+            --red-btn-main: #e11d48;
+            --red-btn-shadow: #881337;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at 50% 20%, #3b0f73 0%, #24074a 55%, #120229 100%);
+            color: #ffffff;
+            min-height: 100dvh;
+            margin: 0;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .font-mono-timer {
+            font-family: 'JetBrains Mono', monospace;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Efek Teks Emas Berkilau */
+        .text-gold-gradient {
+            background: linear-gradient(180deg, #fff3a1 0%, #ffd700 45%, #d97706 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 2px 10px rgba(255, 215, 0, 0.35));
+        }
+
+        .border-gold-glow {
+            border: 2px solid rgba(255, 215, 0, 0.45);
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.15), inset 0 0 20px rgba(255, 215, 0, 0.08);
+        }
+
+        /* Tombol Merah 3D Fisik */
+        .big-red-button {
+            position: relative;
+            width: clamp(190px, 44vw, 245px);
+            height: clamp(190px, 44vw, 245px);
+            border-radius: 9999px;
+            background: radial-gradient(circle at 35% 25%, #ff4d73 0%, #e11d48 55%, #be123c 100%);
+            border: 6px solid #ffd700;
+            box-shadow:
+                0 14px 0 #7f1030,
+                0 22px 35px rgba(0, 0, 0, 0.65),
+                0 0 40px rgba(225, 29, 72, 0.5),
+                inset 0 6px 14px rgba(255, 255, 255, 0.45);
+            color: #ffffff;
+            font-weight: 900;
+            letter-spacing: 0.06em;
+            text-shadow: 0 3px 6px rgba(0, 0, 0, 0.45);
+            cursor: pointer;
+            transition: transform 0.07s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.07s ease, filter 0.15s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .big-red-button:hover {
+            filter: brightness(1.06);
+        }
+
+        .big-red-button:active,
+        .big-red-button.is-pressed {
+            transform: translateY(11px);
+            box-shadow:
+                0 3px 0 #7f1030,
+                0 8px 18px rgba(0, 0, 0, 0.65),
+                0 0 25px rgba(225, 29, 72, 0.65),
+                inset 0 4px 10px rgba(0, 0, 0, 0.35);
+        }
+
+        .big-red-button.is-running {
+            background: radial-gradient(circle at 35% 25%, #ff3b3b 0%, #dc2626 55%, #991b1b 100%);
+            animation: pulseRing 1.2s infinite;
+        }
+
+        @keyframes pulseRing {
+            0% {
+                box-shadow:
+                    0 14px 0 #7f1030,
+                    0 22px 35px rgba(0, 0, 0, 0.65),
+                    0 0 0 0 rgba(255, 215, 0, 0.65),
+                    inset 0 6px 14px rgba(255, 255, 255, 0.45);
+            }
+            70% {
+                box-shadow:
+                    0 14px 0 #7f1030,
+                    0 22px 35px rgba(0, 0, 0, 0.65),
+                    0 0 0 22px rgba(255, 215, 0, 0),
+                    inset 0 6px 14px rgba(255, 255, 255, 0.45);
+            }
+            100% {
+                box-shadow:
+                    0 14px 0 #7f1030,
+                    0 22px 35px rgba(0, 0, 0, 0.65),
+                    0 0 0 0 rgba(255, 215, 0, 0),
+                    inset 0 6px 14px rgba(255, 255, 255, 0.45);
+            }
+        }
+
+        /* Tombol Emas */
+        .btn-gold {
+            background: linear-gradient(180deg, #ffe066 0%, #f59e0b 100%);
+            color: #24074a;
+            font-weight: 800;
+            box-shadow: 0 5px 0 #92400e, 0 10px 20px rgba(0, 0, 0, 0.4);
+            transition: transform 0.08s ease, box-shadow 0.08s ease;
+        }
+
+        .btn-gold:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #92400e, 0 4px 10px rgba(0, 0, 0, 0.4);
+        }
+
+        /* Tombol Ungu */
+        .btn-purple {
+            background: linear-gradient(180deg, #5b21b6 0%, #3b0764 100%);
+            color: #ffffff;
+            border: 1px solid rgba(255, 215, 0, 0.4);
+            box-shadow: 0 4px 0 #1e0338;
+            transition: transform 0.08s ease, box-shadow 0.08s ease;
+        }
+
+        .btn-purple:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #1e0338;
+        }
+
+        /* Jarum Penunjuk Spinwheel */
+        .wheel-pointer {
+            width: 0;
+            height: 0;
+            border-left: 18px solid transparent;
+            border-right: 18px solid transparent;
+            border-top: 34px solid #ffd700;
+            filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.7));
+            z-index: 20;
+            transform-origin: 50% 20%;
+        }
+
+        .wheel-pointer.tick {
+            animation: pointerTick 0.12s ease-out;
+        }
+
+        @keyframes pointerTick {
+            0% { transform: rotate(0deg); }
+            40% { transform: rotate(-18deg); }
+            100% { transform: rotate(0deg); }
+        }
+
+        /* Animasi Pop Modal */
+        @keyframes modalPop {
+            0% { opacity: 0; transform: scale(0.88) translateY(14px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .animate-modal-pop {
+            animation: modalPop 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* Custom Scrollbar untuk Admin Panel */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #180433;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #6d28d9;
+            border-radius: 999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #ffd700;
+        }
+
+        /* Input styling di admin agar tidak terblokir user-select: none */
+        input, textarea, select {
+            user-select: text;
+            -webkit-user-select: text;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-amber-400 selection:text-purple-950">
+
+    <!-- Canvas Konfeti Fullscreen -->
+    <canvas id="confettiCanvas" class="fixed inset-0 pointer-events-none z-50 w-full h-full"></canvas>
+
+    <!-- Header Bar -->
+    <header class="w-full px-4 pt-4 pb-2 flex items-center justify-between max-w-5xl mx-auto z-10">
+        <!-- Indikator Target Badge -->
+        <div class="flex items-center gap-2 bg-purple-950/80 border border-amber-400/40 px-3 py-1.5 rounded-full shadow-lg">
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping"></span>
+            <span class="text-xs sm:text-sm font-semibold text-amber-200 tracking-wide">
+                TARGET: <strong id="headerTargetBadge" class="text-amber-400 font-mono-timer text-sm sm:text-base">17:17</strong>
+            </span>
+        </div>
+
+        <!-- Kontrol Audio & Tombol Settings Tersembunyi -->
+        <div class="flex items-center gap-2">
+            <button id="btnToggleAudio" type="button" title="Suara Aktif/Nonaktif"
+                class="p-2.5 rounded-full bg-purple-900/60 hover:bg-purple-800/80 border border-amber-400/30 text-amber-300 transition">
+                <!-- Icon Speaker On -->
+                <svg id="iconAudioOn" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"></path>
+                </svg>
+                <!-- Icon Speaker Mute -->
+                <svg id="iconAudioOff" class="w-5 h-5 hidden text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M23 9l-6 6M17 9l6 6"></path>
+                </svg>
+            </button>
+
+            <!-- Ikon Gerigi Settings (Semi-transparan di pojok kanan atas) -->
+            <button id="btnOpenSettings" type="button" title="Konfigurasi Panitia"
+                class="p-2.5 rounded-full bg-purple-950/40 hover:bg-purple-900/80 border border-white/10 hover:border-amber-400/50 text-white/40 hover:text-amber-300 transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- Area Utama Game -->
+    <main class="flex-1 flex flex-col items-center justify-center px-4 py-4 max-w-3xl mx-auto w-full text-center">
+        <!-- Judul Acara -->
+        <div class="mb-4 sm:mb-6">
+            <p class="text-xs sm:text-sm uppercase tracking-[0.28em] text-amber-300/90 font-bold mb-1">
+                ★ EVENT BOOTH GAME ★
+            </p>
+            <h1 id="gameMainTitle" class="text-3xl sm:text-5xl md:text-6xl font-black tracking-tight text-gold-gradient uppercase">
+                STOPWATCH CHALLENGE
+            </h1>
+            <p class="text-xs sm:text-sm text-purple-200/85 mt-2 max-w-md mx-auto">
+                Hentikan waktu tepat di angka <span id="subTargetText" class="text-amber-300 font-bold">17:17</span> untuk memenangkan hadiah utama &amp; Spinwheel!
+            </p>
+        </div>
+
+        <!-- Kotak Display Timer Digital -->
+        <div class="w-full max-w-md sm:max-w-lg bg-[#14032b]/90 rounded-3xl border-gold-glow p-5 sm:p-8 mb-7 sm:mb-9 relative overflow-hidden">
+            <!-- Dekorasi sudut -->
+            <div class="absolute top-2.5 left-3.5 text-[10px] font-bold tracking-widest text-amber-400/60 uppercase">DETIK</div>
+            <div class="absolute top-2.5 right-3.5 text-[10px] font-bold tracking-widest text-amber-400/60 uppercase">MILIDETIK</div>
+
+            <div id="timerDisplay" class="font-mono-timer text-6xl sm:text-8xl md:text-9xl font-extrabold tracking-tight text-white drop-shadow-[0_0_20px_rgba(255,215,0,0.28)] leading-none py-2">
+                00<span class="text-amber-400 animate-pulse">:</span>00
+            </div>
+
+            <div id="timerStatusHint" class="mt-2 text-xs sm:text-sm font-medium text-amber-200/80">
+                Tekan tombol merah atau <kbd class="px-1.5 py-0.5 bg-purple-900 border border-amber-400/40 rounded text-amber-300 text-xs">SPASI</kbd> untuk mulai
+            </div>
+        </div>
+
+        <!-- Tombol Besar Merah -->
+        <div class="relative flex flex-col items-center justify-center mb-4">
+            <button id="btnMainRed" type="button" class="big-red-button" aria-label="Mulai atau Berhenti">
+                <span id="btnRedLabel" class="text-2xl sm:text-3xl md:text-4xl font-black tracking-wider">MULAI</span>
+                <span id="btnRedSub" class="text-[11px] sm:text-xs font-semibold text-amber-200/90 mt-1 tracking-widest uppercase">TEKAN TOMBOL</span>
+            </button>
+        </div>
+
+        <!-- Tombol Reset Cepat (muncul setelah berhenti jika diperlukan) -->
+        <div class="h-10 flex items-center justify-center">
+            <button id="btnQuickReset" type="button" class="hidden text-xs sm:text-sm text-amber-300 hover:text-white underline underline-offset-4 font-semibold transition">
+                ↺ Reset Timer ke 00:00
+            </button>
+        </div>
+    </main>
+
+    <!-- Footer Kecil -->
+    <footer class="w-full py-3 text-center text-[11px] text-purple-300/50">
+        Berhenti tepat di <span id="footerTargetText" class="text-amber-400/80 font-semibold">17:17</span> = Pouch BIG + Spinwheel Jackpot &bull; Di bawah target pada detik yang sama = Spinwheel Reguler
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 1: HASIL STOPWATCH (JACKPOT / REGULER / GAGAL)                  -->
+    <!-- ===================================================================== -->
+    <div id="resultModal" class="fixed inset-0 z-30 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="w-full max-w-md bg-gradient-to-b from-[#2f0c5e] to-[#190436] rounded-3xl border-2 border-amber-400 p-6 sm:p-8 text-center shadow-2xl animate-modal-pop relative">
+            <!-- Badge Waktu Berhenti -->
+            <div class="inline-block px-4 py-1 rounded-full bg-purple-950 border border-amber-400/60 text-amber-300 font-mono-timer font-bold text-lg sm:text-xl mb-4">
+                WAKTU KAMU: <span id="modalStoppedTime">17:17</span>
+            </div>
+
+            <!-- Ikon Dinamis -->
+            <div id="modalResultIcon" class="text-5xl sm:text-6xl mb-3">🏆</div>
+
+            <!-- Judul Hasil -->
+            <h2 id="modalResultTitle" class="text-2xl sm:text-3xl font-black text-gold-gradient uppercase mb-3">
+                JACKPOT! TEPAT TARGET!
+            </h2>
+
+            <!-- Pesan Notifikasi (Dapat diedit di settings) -->
+            <p id="modalResultMessage" class="text-sm sm:text-base text-white/95 leading-relaxed mb-6 bg-purple-950/60 p-4 rounded-2xl border border-white/10">
+                SELAMAT! Kamu tepat di 17:17! Kamu berhak mendapatkan SOUVENIR POUCH BIG serta kesempatan memutar Spinwheel Jackpot!
+            </p>
+
+            <!-- Tombol Aksi Modal -->
+            <div id="modalActionButtons" class="flex flex-col gap-3">
+                <!-- Diisi dinamis oleh JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 2: SPINWHEEL (JACKPOT & REGULER)                                -->
+    <!-- ===================================================================== -->
+    <div id="spinwheelModal" class="fixed inset-0 z-40 hidden items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-md overflow-y-auto">
+        <div class="w-full max-w-lg bg-gradient-to-b from-[#330d66] to-[#170330] rounded-3xl border-2 border-amber-400 p-5 sm:p-7 text-center shadow-2xl animate-modal-pop my-auto">
+            <!-- Badge Tipe Spinwheel -->
+            <div id="wheelModeBadge" class="inline-block px-3.5 py-1 rounded-full bg-amber-400 text-purple-950 font-black text-xs tracking-widest uppercase mb-2">
+                SPINWHEEL JACKPOT
+            </div>
+            <h3 id="wheelHeading" class="text-xl sm:text-2xl font-extrabold text-white mb-4">
+                Putar Roda Keberuntunganmu!
+            </h3>
+
+            <!-- Container Roda Putar + Jarum -->
+            <div class="relative mx-auto w-[270px] h-[270px] sm:w-[330px] sm:h-[330px] flex items-center justify-center mb-5">
+                <!-- Jarum Penunjuk Atas -->
+                <div id="wheelPointer" class="wheel-pointer absolute -top-3 left-1/2 -translate-x-1/2"></div>
+
+                <!-- Lingkaran Bingkai Emas Luar -->
+                <div class="w-full h-full rounded-full p-2 bg-gradient-to-tr from-amber-600 via-yellow-300 to-amber-500 shadow-[0_0_35px_rgba(255,215,0,0.4)] flex items-center justify-center">
+                    <canvas id="wheelCanvas" class="w-full h-full rounded-full block"></canvas>
+                </div>
+
+                <!-- Tombol Tengah Roda -->
+                <div class="absolute w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-gradient-to-b from-amber-300 to-amber-600 border-4 border-purple-950 shadow-lg flex items-center justify-center pointer-events-none">
+                    <span class="text-purple-950 font-black text-xs tracking-tighter">SPIN</span>
+                </div>
+            </div>
+
+            <!-- Box Hasil Putaran Roda -->
+            <div id="wheelOutcomeBox" class="hidden mb-4 p-4 rounded-2xl bg-purple-950/90 border border-amber-400/70 animate-modal-pop">
+                <p class="text-xs uppercase tracking-widest text-amber-300 font-bold mb-1">HASIL PUTARAN KAMU:</p>
+                <p id="wheelOutcomeText" class="text-2xl sm:text-3xl font-black text-white">KEYCHAIN BIGGY!</p>
+                <p id="wheelOutcomeSub" class="text-xs text-purple-200 mt-1">Tunjukkan layar ini kepada panitia booth untuk klaim hadiah.</p>
+            </div>
+
+            <!-- Tombol Putar / Selesai -->
+            <div class="flex flex-col sm:flex-row gap-3 justify-center">
+                <button id="btnSpinWheel" type="button" class="btn-gold w-full py-3.5 px-6 rounded-2xl text-lg font-black tracking-wide uppercase">
+                    🎯 PUTAR RODA SEKARANG!
+                </button>
+                <button id="btnCloseWheelDone" type="button" class="hidden btn-purple w-full py-3.5 px-6 rounded-2xl text-base font-bold uppercase">
+                    ✔ SELESAI &amp; MAIN LAGI
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 3: INPUT PIN ADMIN (102477)                                     -->
+    <!-- ===================================================================== -->
+    <div id="pinModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="w-full max-w-xs bg-[#24074a] rounded-3xl border-2 border-amber-400/70 p-6 text-center shadow-2xl animate-modal-pop">
+            <div class="w-12 h-12 rounded-full bg-amber-400/20 border border-amber-400 text-amber-300 flex items-center justify-center mx-auto mb-3">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+                </svg>
+            </div>
+            <h3 class="text-lg font-extrabold text-white mb-1">Akses Panitia</h3>
+            <p class="text-xs text-purple-200 mb-4">Masukkan PIN 6 digit untuk membuka pengaturan.</p>
+
+            <input id="pinInput" type="password" inputmode="numeric" maxlength="6" placeholder="••••••"
+                class="w-full text-center font-mono-timer text-2xl tracking-[0.4em] py-2.5 px-4 rounded-xl bg-purple-950 border border-amber-400/50 text-amber-300 focus:outline-none focus:border-amber-400 mb-2">
+
+            <p id="pinErrorMsg" class="text-xs text-rose-400 font-semibold h-4 mb-3"></p>
+
+            <div class="flex gap-2">
+                <button id="btnCancelPin" type="button" class="flex-1 py-2.5 rounded-xl bg-purple-900/70 hover:bg-purple-800 text-white text-sm font-semibold">
+                    Batal
+                </button>
+                <button id="btnSubmitPin" type="button" class="flex-1 py-2.5 rounded-xl btn-gold text-sm font-extrabold">
+                    Masuk
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 4: PANEL KONFIGURASI ADMIN                                      -->
+    <!-- ===================================================================== -->
+    <div id="adminModal" class="fixed inset-0 z-50 hidden items-center justify-center p-2 sm:p-4 bg-black/85 backdrop-blur-md">
+        <div class="w-full max-w-4xl max-h-[92dvh] bg-[#1e0540] rounded-3xl border-2 border-amber-400/80 flex flex-col shadow-2xl overflow-hidden">
+            <!-- Header Admin -->
+            <div class="px-5 py-4 bg-purple-950 border-b border-amber-400/30 flex items-center justify-between">
+                <div>
+                    <h2 class="text-lg sm:text-xl font-black text-amber-400">⚙ KONFIGURASI GAME &amp; STOK HADIAH</h2>
+                    <p class="text-xs text-purple-200/80">Perubahan otomatis tersimpan di perangkat ini</p>
+                </div>
+                <button id="btnCloseAdmin" type="button" class="p-2 rounded-xl bg-purple-900 hover:bg-rose-600 text-white transition font-bold text-sm px-3">
+                    ✕ Tutup
+                </button>
+            </div>
+
+            <!-- Konten Scrollable Admin -->
+            <div class="p-4 sm:p-6 overflow-y-auto space-y-6 text-left text-sm">
+
+                <!-- 1. Target Waktu & Judul -->
+                <section class="bg-purple-950/60 p-4 rounded-2xl border border-amber-400/25">
+                    <h3 class="text-base font-extrabold text-amber-300 mb-3 flex items-center gap-2">
+                        <span>⏱</span> 1. Pengaturan Target Waktu &amp; Judul
+                    </h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-purple-200 mb-1">Judul Header Acara</label>
+                            <input id="cfgTitle" type="text" class="w-full px-3 py-2 rounded-xl bg-purple-950 border border-purple-700 text-white focus:border-amber-400 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-purple-200 mb-1">Detik Target (0 - 99)</label>
+                            <input id="cfgTargetSec" type="number" min="0" max="99" class="w-full px-3 py-2 rounded-xl bg-purple-950 border border-purple-700 text-amber-300 font-mono-timer font-bold focus:border-amber-400 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-purple-200 mb-1">Milidetik Target (0 - 99)</label>
+                            <input id="cfgTargetMs" type="number" min="0" max="99" class="w-full px-3 py-2 rounded-xl bg-purple-950 border border-purple-700 text-amber-300 font-mono-timer font-bold focus:border-amber-400 focus:outline-none">
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2. Kustomisasi Pesan Notifikasi -->
+                <section class="bg-purple-950/60 p-4 rounded-2xl border border-amber-400/25">
+                    <h3 class="text-base font-extrabold text-amber-300 mb-3 flex items-center gap-2">
+                        <span>💬</span> 2. Konfigurasi Teks Notifikasi
+                    </h3>
+                    <div class="space-y-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-emerald-300 mb-1">
+                                Pesan Kondisi 1: Tepat di Target (Dapat Pouch BIG + Spinwheel Jackpot)
+                            </label>
+                            <textarea id="cfgMsgJackpot" rows="2" class="w-full px-3 py-2 rounded-xl bg-purple-950 border border-purple-700 text-white text-xs sm:text-sm focus:border-amber-400 focus:outline-none"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-amber-300 mb-1">
+                                Pesan Kondisi 2: Masuk Detik Target &amp; Di Bawah Milidetik Target (Spinwheel Reguler)
+                            </label>
+                            <textarea id="cfgMsgRegular" rows="2" class="w-full px-3 py-2 rounded-xl bg-purple-950 border border-purple-700 text-white text-xs sm:text-sm focus:border-amber-400 focus:outline-none"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-rose-300 mb-1">
+                                Pesan Kondisi 3: Gagal / Di Luar Rentang Target
+                            </label>
+                            <textarea id="cfgMsgFail" rows="2" class="w-full px-3 py-2 rounded-xl bg-purple-950 border border-purple-700 text-white text-xs sm:text-sm focus:border-amber-400 focus:outline-none"></textarea>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 3. Pengaturan Stok & Probabilitas Spinwheel -->
+                <section class="bg-purple-950/60 p-4 rounded-2xl border border-amber-400/25">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <h3 class="text-base font-extrabold text-amber-300 flex items-center gap-2">
+                            <span>🎡</span> 3. Stok Hadiah &amp; Probabilitas Spinwheel
+                        </h3>
+                        <span class="text-[11px] text-purple-200 bg-purple-900/80 px-2.5 py-1 rounded-lg">
+                            Jika stok = 0, pilihan tetap tampil di roda tapi tidak akan pernah dimenangkan.
+                        </span>
+                    </div>
+
+                    <!-- Tabel Manajemen Stok Global -->
+                    <div class="overflow-x-auto mb-5">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-purple-800 text-xs text-amber-300 uppercase">
+                                    <th class="py-2 px-2">Nama Item Hadiah</th>
+                                    <th class="py-2 px-2 w-28">Stok Tersisa</th>
+                                    <th class="py-2 px-2 w-32 text-center">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="stockTableBody" class="divide-y divide-purple-900/60 text-xs sm:text-sm">
+                                <!-- Diisi JS -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Grid Probabilitas Jackpot vs Reguler -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- Probabilitas Spinwheel Jackpot -->
+                        <div class="bg-[#180433] p-3.5 rounded-xl border border-amber-400/30">
+                            <div class="flex items-center justify-between mb-2">
+                                <h4 class="font-bold text-amber-400 text-xs sm:text-sm uppercase">Bobot Spinwheel Jackpot (5 Item)</h4>
+                                <span id="totalWeightJackpot" class="text-xs font-mono-timer font-bold text-emerald-400">Total: 100%</span>
+                            </div>
+                            <div id="jackpotWeightsList" class="space-y-2">
+                                <!-- Diisi JS -->
+                            </div>
+                        </div>
+
+                        <!-- Probabilitas Spinwheel Reguler -->
+                        <div class="bg-[#180433] p-3.5 rounded-xl border border-purple-500/40">
+                            <div class="flex items-center justify-between mb-2">
+                                <h4 class="font-bold text-purple-200 text-xs sm:text-sm uppercase">Bobot Spinwheel Reguler (3 Item)</h4>
+                                <span id="totalWeightRegular" class="text-xs font-mono-timer font-bold text-emerald-400">Total: 100%</span>
+                            </div>
+                            <div id="regularWeightsList" class="space-y-2">
+                                <!-- Diisi JS -->
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 4. Log Riwayat Pemenang -->
+                <section class="bg-purple-950/60 p-4 rounded-2xl border border-amber-400/25">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="text-base font-extrabold text-amber-300 flex items-center gap-2">
+                            <span>📋</span> 4. Riwayat Hadiah Keluar
+                        </h3>
+                        <button id="btnClearLogs" type="button" class="text-xs text-rose-300 hover:text-rose-200 underline">
+                            Hapus Riwayat
+                        </button>
+                    </div>
+                    <div id="prizeLogsContainer" class="max-h-36 overflow-y-auto bg-[#14032b] rounded-xl p-3 text-xs space-y-1.5 border border-purple-900">
+                        <p class="text-purple-400 italic">Belum ada aktivitas permainan tercatat.</p>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Footer Admin -->
+            <div class="px-5 py-3.5 bg-purple-950 border-t border-amber-400/30 flex flex-wrap items-center justify-between gap-3">
+                <button id="btnResetDefault" type="button" class="px-4 py-2 rounded-xl bg-rose-950 hover:bg-rose-800 border border-rose-500/40 text-rose-200 text-xs font-bold transition">
+                    ↺ Reset Pengaturan &amp; Stok Awal
+                </button>
+                <div class="flex items-center gap-2">
+                    <span id="saveToast" class="text-xs text-emerald-400 font-bold opacity-0 transition-opacity">✔ Tersimpan!</span>
+                    <button id="btnSaveAdmin" type="button" class="btn-gold px-6 py-2.5 rounded-xl text-sm font-black">
+                        💾 SIMPAN PERUBAHAN
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT LENGKAP: TIMER, AUDIO, SPINWHEEL, STOK & ADMIN PANEL       -->
+    <!-- ===================================================================== -->
+    <script>
+        /**
+         * KONFIGURASI DEFAULT & STORAGE KEY
+         */
+        const STORAGE_KEY = 'stopwatch_spinwheel_config_v1';
+        const LOGS_KEY = 'stopwatch_spinwheel_logs_v1';
+        const ADMIN_PIN = '102477';
+
+        const DEFAULT_CONFIG = {
+            title: 'STOPWATCH CHALLENGE',
+            targetSec: 17,
+            targetMs: 17, // 0 - 99 (centidetik / 2 digit milidetik)
+            msgJackpot: 'SELAMAT! Kamu tepat di 17:17! Kamu berhak mendapatkan SOUVENIR POUCH BIG serta kesempatan memutar Spinwheel Jackpot!',
+            msgRegular: 'Sayang sekali, belum tepat di target! Tapi jangan khawatir, karena masuk di detik 17 kamu tetap berkesempatan memutar Spinwheel Reguler!',
+            msgFail: 'Yah, belum berhasil berhenti di waktu target! Coba lagi di kesempatan berikutnya ya!',
+            // Stok global per item hadiah
+            stocks: {
+                keychain_biggy: 5,
+                payung: 5,
+                pouch_kecil: 30,
+                keychain_big_kecil: 50,
+                zonk: 9999 // Praktis tidak habis
+            },
+            // Bobot probabilitas untuk Spinwheel Jackpot (5 segmen)
+            jackpotWeights: {
+                keychain_biggy: 5,
+                payung: 5,
+                pouch_kecil: 20,
+                keychain_big_kecil: 35,
+                zonk: 35
+            },
+            // Bobot probabilitas untuk Spinwheel Reguler (3 segmen)
+            regularWeights: {
+                pouch_kecil: 20,
+                keychain_big_kecil: 40,
+                zonk: 40
+            }
+        };
+
+        // Metadata tampilan tiap item pada roda spinwheel
+        const ITEM_META = {
+            keychain_biggy: {
+                id: 'keychain_biggy',
+                label: 'Keychain BIGGY',
+                shortLabel: 'Keychain BIGGY',
+                color: '#f59e0b', // Gold Amber
+                textColor: '#1e0338',
+                isZonk: false
+            },
+            payung: {
+                id: 'payung',
+                label: 'Payung',
+                shortLabel: 'Payung',
+                color: '#be123c', // Crimson Red
+                textColor: '#ffffff',
+                isZonk: false
+            },
+            pouch_kecil: {
+                id: 'pouch_kecil',
+                label: 'Pouch kecil',
+                shortLabel: 'Pouch Kecil',
+                color: '#6d28d9', // Royal Purple
+                textColor: '#ffd700',
+                isZonk: false
+            },
+            keychain_big_kecil: {
+                id: 'keychain_big_kecil',
+                label: 'Keychain BIG kecil',
+                shortLabel: 'Keychain BIG Kecil',
+                color: '#3b0764', // Deep Purple
+                textColor: '#ffffff',
+                isZonk: false
+            },
+            zonk: {
+                id: 'zonk',
+                label: 'Zonk',
+                shortLabel: 'ZONK',
+                color: '#1f2937', // Slate Dark
+                textColor: '#fca5a5',
+                isZonk: true
+            }
+        };
+
+        // State Aplikasi
+        let config = loadConfig();
+        let prizeLogs = loadLogs();
+
+        // State Stopwatch
+        let isRunning = false;
+        let startTimePerf = 0;
+        let rafId = null;
+        let currentSec = 0;
+        let currentMs = 0;
+        let lastTickSec = -1;
+
+        // State Spinwheel
+        let activeWheelMode = 'jackpot'; // 'jackpot' | 'regular'
+        let wheelSegments = [];
+        let currentWheelRotation = 0; // dalam radian
+        let isSpinning = false;
+        let lastSegmentIndex = -1;
+
+        // State Audio
+        let audioCtx = null;
+        let isMuted = false;
+
+        /**
+         * SISTEM AUDIO SINTETIS (WEB AUDIO API)
+         */
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (AudioContextClass) {
+                    audioCtx = new AudioContextClass();
+                }
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playTone(freq, type = 'sine', duration = 0.1, volume = 0.15, delay = 0) {
+            if (isMuted) return;
+            try {
+                initAudio();
+                if (!audioCtx) return;
+                const now = audioCtx.currentTime + delay;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, now);
+
+                gain.gain.setValueAtTime(volume, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + duration);
+            } catch (e) {
+                // Abaikan jika browser memblokir autoplay audio sebelum interaksi
+            }
+        }
+
+        function soundButtonPress(isStart) {
+            playTone(isStart ? 520 : 380, 'triangle', 0.09, 0.22);
+        }
+
+        function soundTimerSecondTick() {
+            playTone(880, 'sine', 0.03, 0.04);
+        }
+
+        function soundWheelTick() {
+            playTone(720, 'triangle', 0.035, 0.14);
+        }
+
+        function soundWinJackpot() {
+            const notes = [523.25, 659.25, 783.99, 1046.50, 1318.51];
+            notes.forEach((n, idx) => {
+                playTone(n, 'triangle', 0.28, 0.2, idx * 0.11);
+            });
+        }
+
+        function soundWinRegular() {
+            const notes = [440, 554.37, 659.25, 880];
+            notes.forEach((n, idx) => {
+                playTone(n, 'sine', 0.22, 0.18, idx * 0.1);
+            });
+        }
+
+        function soundZonk() {
+            playTone(300, 'sawtooth', 0.22, 0.14, 0);
+            playTone(220, 'sawtooth', 0.35, 0.14, 0.18);
+        }
+
+        /**
+         * PENYIMPANAN LOCALSTORAGE
+         */
+        function loadConfig() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+                const parsed = JSON.parse(raw);
+                return {
+                    ...JSON.parse(JSON.stringify(DEFAULT_CONFIG)),
+                    ...parsed,
+                    stocks: { ...DEFAULT_CONFIG.stocks, ...(parsed.stocks || {}) },
+                    jackpotWeights: { ...DEFAULT_CONFIG.jackpotWeights, ...(parsed.jackpotWeights || {}) },
+                    regularWeights: { ...DEFAULT_CONFIG.regularWeights, ...(parsed.regularWeights || {}) }
+                };
+            } catch (e) {
+                return JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+            }
+        }
+
+        function saveConfigToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
+            } catch (e) {
+                console.error('Gagal menyimpan konfigurasi:', e);
+            }
+        }
+
+        function loadLogs() {
+            try {
+                const raw = localStorage.getItem(LOGS_KEY);
+                return raw ? JSON.parse(raw) : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function addLogEntry(text) {
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            prizeLogs.unshift(`[${timeStr}] ${text}`);
+            if (prizeLogs.length > 50) prizeLogs.pop();
+            try {
+                localStorage.setItem(LOGS_KEY, JSON.stringify(prizeLogs));
+            } catch (e) {}
+        }
+
+        /**
+         * FORMAT ANGKA 2 DIGIT (00 - 99)
+         */
+        function pad2(num) {
+            return String(Math.floor(num)).padStart(2, '0');
+        }
+
+        function formatTimeString(sec, ms) {
+            return `${pad2(sec)}:${pad2(ms)}`;
+        }
+
+        /**
+         * SINKRONISASI UI UTAMA DENGAN KONFIGURASI
+         */
+        function applyConfigToUI() {
+            const targetFormatted = formatTimeString(config.targetSec, config.targetMs);
+            document.getElementById('gameMainTitle').textContent = config.title || 'STOPWATCH CHALLENGE';
+            document.getElementById('headerTargetBadge').textContent = targetFormatted;
+            document.getElementById('subTargetText').textContent = targetFormatted;
+            document.getElementById('footerTargetText').textContent = targetFormatted;
+        }
+
+        /**
+         * LOGIKA STOPWATCH REAL-TIME
+         */
+        const timerDisplayEl = document.getElementById('timerDisplay');
+        const btnMainRed = document.getElementById('btnMainRed');
+        const btnRedLabel = document.getElementById('btnRedLabel');
+        const btnRedSub = document.getElementById('btnRedSub');
+        const timerStatusHint = document.getElementById('timerStatusHint');
+        const btnQuickReset = document.getElementById('btnQuickReset');
+
+        function renderTimerDisplay(sec, ms) {
+            timerDisplayEl.innerHTML = `${pad2(sec)}<span class="text-amber-400">:</span>${pad2(ms)}`;
+        }
+
+        function updateTimerLoop(nowPerf) {
+            if (!isRunning) return;
+            const elapsedMs = nowPerf - startTimePerf;
+            const totalCentiseconds = Math.floor(elapsedMs / 10);
+
+            currentSec = Math.floor(totalCentiseconds / 100);
+            currentMs = totalCentiseconds % 100;
+
+            // Batasi maksimal di 99:99 agar tampilan tetap rapi
+            if (currentSec > 99) {
+                currentSec = 99;
+                currentMs = 99;
+                stopStopwatch();
+                return;
+            }
+
+            if (currentSec !== lastTickSec) {
+                lastTickSec = currentSec;
+                soundTimerSecondTick();
+            }
+
+            renderTimerDisplay(currentSec, currentMs);
+            rafId = requestAnimationFrame(updateTimerLoop);
+        }
+
+        function startStopwatch() {
+            initAudio();
+            soundButtonPress(true);
+
+            isRunning = true;
+            currentSec = 0;
+            currentMs = 0;
+            lastTickSec = 0;
+            startTimePerf = performance.now();
+
+            btnMainRed.classList.add('is-running');
+            btnRedLabel.textContent = 'BERHENTI!';
+            btnRedSub.textContent = 'TEKAN SEKARANG';
+            timerStatusHint.textContent = 'Fokus! Tekan tombol merah tepat di target...';
+            btnQuickReset.classList.add('hidden');
+
+            rafId = requestAnimationFrame(updateTimerLoop);
+        }
+
+        function stopStopwatch() {
+            if (!isRunning) return;
+            isRunning = false;
+            if (rafId) cancelAnimationFrame(rafId);
+            soundButtonPress(false);
+
+            btnMainRed.classList.remove('is-running');
+            btnRedLabel.textContent = 'MULAI';
+            btnRedSub.textContent = 'MAIN LAGI';
+            timerStatusHint.textContent = 'Timer berhenti. Lihat hasilmu!';
+            btnQuickReset.classList.remove('hidden');
+
+            evaluateStopResult(currentSec, currentMs);
+        }
+
+        function resetStopwatch() {
+            isRunning = false;
+            if (rafId) cancelAnimationFrame(rafId);
+            currentSec = 0;
+            currentMs = 0;
+            renderTimerDisplay(0, 0);
+            btnMainRed.classList.remove('is-running');
+            btnRedLabel.textContent = 'MULAI';
+            btnRedSub.textContent = 'TEKAN TOMBOL';
+            timerStatusHint.innerHTML = 'Tekan tombol merah atau <kbd class="px-1.5 py-0.5 bg-purple-900 border border-amber-400/40 rounded text-amber-300 text-xs">SPASI</kbd> untuk mulai';
+            btnQuickReset.classList.add('hidden');
+        }
+
+        btnMainRed.addEventListener('click', () => {
+            if (isRunning) {
+                stopStopwatch();
+            } else {
+                startStopwatch();
+            }
+        });
+
+        btnQuickReset.addEventListener('click', () => {
+            resetStopwatch();
+        });
+
+        // Dukungan tombol Spasi di Keyboard (jika tidak sedang membuka modal/input)
+        window.addEventListener('keydown', (e) => {
+            if (e.code === 'Space') {
+                const activeTag = document.activeElement ? document.activeElement.tagName : '';
+                if (activeTag === 'INPUT' || activeTag === 'TEXTAREA') return;
+
+                const anyModalOpen =
+                    !document.getElementById('resultModal').classList.contains('hidden') ||
+                    !document.getElementById('spinwheelModal').classList.contains('hidden') ||
+                    !document.getElementById('pinModal').classList.contains('hidden') ||
+                    !document.getElementById('adminModal').classList.contains('hidden');
+
+                if (!anyModalOpen) {
+                    e.preventDefault();
+                    btnMainRed.classList.add('is-pressed');
+                    setTimeout(() => btnMainRed.classList.remove('is-pressed'), 110);
+                    if (isRunning) {
+                        stopStopwatch();
+                    } else {
+                        startStopwatch();
+                    }
+                }
+            }
+        });
+
+        /**
+         * EVALUASI HASIL BERHENTI STOPWATCH
+         */
+        const resultModal = document.getElementById('resultModal');
+        const modalStoppedTime = document.getElementById('modalStoppedTime');
+        const modalResultIcon = document.getElementById('modalResultIcon');
+        const modalResultTitle = document.getElementById('modalResultTitle');
+        const modalResultMessage = document.getElementById('modalResultMessage');
+        const modalActionButtons = document.getElementById('modalActionButtons');
+
+        function evaluateStopResult(sec, ms) {
+            const targetS = Number(config.targetSec);
+            const targetM = Number(config.targetMs);
+            const timeFormatted = formatTimeString(sec, ms);
+
+            modalStoppedTime.textContent = timeFormatted;
+            modalActionButtons.innerHTML = '';
+
+            // KONDISI 1: Tepat di Target (misal 17:17)
+            if (sec === targetS && ms === targetM) {
+                soundWinJackpot();
+                launchConfetti(140);
+                addLogEntry(`JACKPOT (${timeFormatted}) -> Dapat Pouch BIG + Akses Spinwheel Jackpot`);
+
+                modalResultIcon.textContent = '👑';
+                modalResultTitle.textContent = 'JACKPOT! TEPAT TARGET!';
+                modalResultMessage.textContent = config.msgJackpot;
+
+                const btnSpinJackpot = document.createElement('button');
+                btnSpinJackpot.type = 'button';
+                btnSpinJackpot.className = 'btn-gold w-full py-3.5 px-5 rounded-2xl text-base sm:text-lg font-black uppercase tracking-wide';
+                btnSpinJackpot.textContent = '🎡 MAINKAN SPINWHEEL JACKPOT';
+                btnSpinJackpot.onclick = () => {
+                    closeResultModal();
+                    openSpinwheelModal('jackpot');
+                };
+                modalActionButtons.appendChild(btnSpinJackpot);
+            }
+            // KONDISI 2: Masuk di Detik Target & Di Bawah Milidetik Target (misal 17:00 s/d 17:16)
+            else if (sec === targetS && ms < targetM) {
+                soundWinRegular();
+                addLogEntry(`NYARIS (${timeFormatted}) -> Akses Spinwheel Reguler`);
+
+                modalResultIcon.textContent = '🎁';
+                modalResultTitle.textContent = 'KESEMPATAN SPINWHEEL!';
+                modalResultMessage.textContent = config.msgRegular;
+
+                const btnSpinReg = document.createElement('button');
+                btnSpinReg.type = 'button';
+                btnSpinReg.className = 'btn-gold w-full py-3.5 px-5 rounded-2xl text-base sm:text-lg font-black uppercase tracking-wide';
+                btnSpinReg.textContent = '🎡 MAINKAN SPINWHEEL';
+                btnSpinReg.onclick = () => {
+                    closeResultModal();
+                    openSpinwheelModal('regular');
+                };
+                modalActionButtons.appendChild(btnSpinReg);
+            }
+            // KONDISI 3: Di Luar Rentang Tersebut (17:18 ke atas atau di bawah 17:00)
+            else {
+                soundZonk();
+                modalResultIcon.textContent = '😅';
+                modalResultTitle.textContent = 'BELUM BERHASIL!';
+                modalResultMessage.textContent = config.msgFail;
+
+                const btnRetry = document.createElement('button');
+                btnRetry.type = 'button';
+                btnRetry.className = 'btn-purple w-full py-3.5 px-5 rounded-2xl text-base font-extrabold uppercase tracking-wide';
+                btnRetry.textContent = '↺ COBA LAGI';
+                btnRetry.onclick = () => {
+                    closeResultModal();
+                    resetStopwatch();
+                };
+                modalActionButtons.appendChild(btnRetry);
+            }
+
+            resultModal.classList.remove('hidden');
+            resultModal.classList.add('flex');
+        }
+
+        function closeResultModal() {
+            resultModal.classList.add('hidden');
+            resultModal.classList.remove('flex');
+        }
+
+        /**
+         * MESIN SPINWHEEL (CANVAS + PROBABILITAS BERBASIS STOK)
+         */
+        const spinwheelModal = document.getElementById('spinwheelModal');
+        const wheelCanvas = document.getElementById('wheelCanvas');
+        const wheelCtx = wheelCanvas.getContext('2d');
+        const wheelPointer = document.getElementById('wheelPointer');
+        const wheelModeBadge = document.getElementById('wheelModeBadge');
+        const wheelHeading = document.getElementById('wheelHeading');
+        const wheelOutcomeBox = document.getElementById('wheelOutcomeBox');
+        const wheelOutcomeText = document.getElementById('wheelOutcomeText');
+        const wheelOutcomeSub = document.getElementById('wheelOutcomeSub');
+        const btnSpinWheel = document.getElementById('btnSpinWheel');
+        const btnCloseWheelDone = document.getElementById('btnCloseWheelDone');
+
+        function getSegmentsForMode(mode) {
+            if (mode === 'jackpot') {
+                return [
+                    ITEM_META.keychain_biggy,
+                    ITEM_META.payung,
+                    ITEM_META.pouch_kecil,
+                    ITEM_META.keychain_big_kecil,
+                    ITEM_META.zonk
+                ];
+            } else {
+                return [
+                    ITEM_META.pouch_kecil,
+                    ITEM_META.keychain_big_kecil,
+                    ITEM_META.zonk
+                ];
+            }
+        }
+
+        function openSpinwheelModal(mode) {
+            activeWheelMode = mode;
+            wheelSegments = getSegmentsForMode(mode);
+            currentWheelRotation = 0;
+            isSpinning = false;
+            lastSegmentIndex = -1;
+
+            if (mode === 'jackpot') {
+                wheelModeBadge.textContent = '👑 SPINWHEEL JACKPOT';
+                wheelModeBadge.className = 'inline-block px-3.5 py-1 rounded-full bg-amber-400 text-purple-950 font-black text-xs tracking-widest uppercase mb-2';
+                wheelHeading.textContent = 'Bonus Putaran Hadiah Utama!';
+            } else {
+                wheelModeBadge.textContent = '🎡 SPINWHEEL REGULER';
+                wheelModeBadge.className = 'inline-block px-3.5 py-1 rounded-full bg-purple-700 border border-amber-400 text-amber-300 font-black text-xs tracking-widest uppercase mb-2';
+                wheelHeading.textContent = 'Putar Roda Keberuntunganmu!';
+            }
+
+            wheelOutcomeBox.classList.add('hidden');
+            btnSpinWheel.classList.remove('hidden');
+            btnSpinWheel.disabled = false;
+            btnSpinWheel.classList.remove('opacity-50', 'cursor-not-allowed');
+            btnCloseWheelDone.classList.add('hidden');
+
+            spinwheelModal.classList.remove('hidden');
+            spinwheelModal.classList.add('flex');
+
+            setupWheelCanvasResolution();
+            drawWheel(currentWheelRotation);
+        }
+
+        function setupWheelCanvasResolution() {
+            const dpr = window.devicePixelRatio || 1;
+            const rect = wheelCanvas.getBoundingClientRect();
+            const size = Math.max(rect.width, 280);
+            wheelCanvas.width = size * dpr;
+            wheelCanvas.height = size * dpr;
+            wheelCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        function drawWheel(rotationRad) {
+            const dpr = window.devicePixelRatio || 1;
+            const size = wheelCanvas.width / dpr;
+            const cx = size / 2;
+            const cy = size / 2;
+            const radius = cx - 4;
+            const count = wheelSegments.length;
+            const arcSize = (2 * Math.PI) / count;
+
+            wheelCtx.clearRect(0, 0, size, size);
+
+            for (let i = 0; i < count; i++) {
+                const seg = wheelSegments[i];
+                const startAngle = rotationRad + i * arcSize;
+                const endAngle = startAngle + arcSize;
+
+                // Gambar juring segmen
+                wheelCtx.beginPath();
+                wheelCtx.moveTo(cx, cy);
+                wheelCtx.arc(cx, cy, radius, startAngle, endAngle);
+                wheelCtx.closePath();
+                wheelCtx.fillStyle = seg.color;
+                wheelCtx.fill();
+
+                // Garis pemisah emas antar segmen
+                wheelCtx.lineWidth = 2.5;
+                wheelCtx.strokeStyle = '#ffd700';
+                wheelCtx.stroke();
+
+                // Gambar teks label di dalam segmen
+                wheelCtx.save();
+                wheelCtx.translate(cx, cy);
+                wheelCtx.rotate(startAngle + arcSize / 2);
+                wheelCtx.textAlign = 'right';
+                wheelCtx.textBaseline = 'middle';
+                wheelCtx.fillStyle = seg.textColor;
+
+                const fontSize = count === 5 ? Math.max(11, Math.floor(size * 0.043)) : Math.max(13, Math.floor(size * 0.05));
+                wheelCtx.font = `800 ${fontSize}px Inter, sans-serif`;
+
+                // Sedikit shadow teks agar terbaca tajam
+                wheelCtx.shadowColor = 'rgba(0,0,0,0.45)';
+                wheelCtx.shadowBlur = 4;
+                wheelCtx.fillText(seg.shortLabel, radius - 18, 0);
+                wheelCtx.restore();
+            }
+        }
+
+        /**
+         * PEMILIHAN PEMENANG BERDASARKAN BOBOT & STOK TERSEDIA
+         * Aturan: Jika stok item == 0, item tetap tampil di roda, tapi bobot efektifnya = 0
+         * sehingga tidak pernah dipilih sebagai pemenang.
+         */
+        function pickWeightedWinnerIndex() {
+            const weightMap = activeWheelMode === 'jackpot' ? config.jackpotWeights : config.regularWeights;
+            const candidates = wheelSegments.map((seg, index) => {
+                const stock = Number(config.stocks[seg.id] ?? 0);
+                const rawWeight = Math.max(0, Number(weightMap[seg.id] ?? 0));
+                // Jika item bukan zonk dan stok <= 0, efektif bobot menjadi 0
+                const effectiveWeight = (!seg.isZonk && stock <= 0) ? 0 : rawWeight;
+                return { index, seg, effectiveWeight };
+            });
+
+            const totalEffectiveWeight = candidates.reduce((acc, item) => acc + item.effectiveWeight, 0);
+
+            // Fallback jika semua bobot 0 atau semua stok hadiah habis -> arahkan ke Zonk
+            if (totalEffectiveWeight <= 0) {
+                const zonkIdx = candidates.findIndex(c => c.seg.isZonk);
+                return zonkIdx >= 0 ? zonkIdx : 0;
+            }
+
+            const rand = Math.random() * totalEffectiveWeight;
+            let cumulative = 0;
+            for (const c of candidates) {
+                cumulative += c.effectiveWeight;
+                if (rand <= cumulative) {
+                    return c.index;
+                }
+            }
+            return candidates[candidates.length - 1].index;
+        }
+
+        btnSpinWheel.addEventListener('click', () => {
+            if (isSpinning) return;
+            initAudio();
+            isSpinning = true;
+
+            btnSpinWheel.disabled = true;
+            btnSpinWheel.classList.add('opacity-50', 'cursor-not-allowed');
+
+            const winnerIndex = pickWeightedWinnerIndex();
+            const count = wheelSegments.length;
+            const arcSize = (2 * Math.PI) / count;
+
+            // Jarum berada di posisi atas kanvas = sudut -Math.PI / 2 (atau 1.5 * Math.PI)
+            // Tengah segmen ke-i pada rotasi R adalah: R + (i + 0.5) * arcSize
+            // Kita ingin: targetRotation + (winnerIndex + 0.5) * arcSize ≡ -Math.PI / 2 (mod 2π)
+            const pointerAngle = -Math.PI / 2;
+            const segmentCenterOffset = (winnerIndex + 0.5) * arcSize;
+            // Tambahkan sedikit variasi acak dalam batas ±25% lebar segmen agar terasa natural
+            const jitter = (Math.random() - 0.5) * (arcSize * 0.45);
+
+            let desiredAngle = pointerAngle - segmentCenterOffset + jitter;
+            // Normalisasi ke positif
+            while (desiredAngle < currentWheelRotation) {
+                desiredAngle += 2 * Math.PI;
+            }
+            // Tambah 6 putaran penuh agar dramatis
+            const extraSpins = 6 * 2 * Math.PI;
+            const targetRotation = desiredAngle + extraSpins;
+
+            const startRotation = currentWheelRotation;
+            const deltaRotation = targetRotation - startRotation;
+            const duration = 4600; // 4.6 detik
+            const startTime = performance.now();
+
+            function animateWheel(now) {
+                const elapsed = now - startTime;
+                const progress = Math.min(1, elapsed / duration);
+                // Ease-out quartic untuk perlambatan yang sangat halus
+                const easeOut = 1 - Math.pow(1 - progress, 4);
+
+                currentWheelRotation = startRotation + deltaRotation * easeOut;
+                drawWheel(currentWheelRotation);
+
+                // Deteksi pergantian segmen di bawah jarum untuk efek bunyi tick & goyang jarum
+                const normalizedPointer = (((-Math.PI / 2 - currentWheelRotation) % (2 * Math.PI)) + (2 * Math.PI)) % (2 * Math.PI);
+                const currentSegIdx = Math.floor(normalizedPointer / arcSize);
+                if (currentSegIdx !== lastSegmentIndex) {
+                    lastSegmentIndex = currentSegIdx;
+                    soundWheelTick();
+                    wheelPointer.classList.remove('tick');
+                    void wheelPointer.offsetWidth; // trigger reflow
+                    wheelPointer.classList.add('tick');
+                }
+
+                if (progress < 1) {
+                    requestAnimationFrame(animateWheel);
+                } else {
+                    isSpinning = false;
+                    finalizeWheelSpin(wheelSegments[winnerIndex]);
+                }
+            }
+
+            requestAnimationFrame(animateWheel);
+        });
+
+        function finalizeWheelSpin(wonSegment) {
+            // Kurangi stok jika bukan zonk dan stok > 0
+            if (!wonSegment.isZonk && config.stocks[wonSegment.id] > 0) {
+                config.stocks[wonSegment.id] = Math.max(0, Number(config.stocks[wonSegment.id]) - 1);
+                saveConfigToStorage();
+            }
+
+            const modeLabel = activeWheelMode === 'jackpot' ? 'Spinwheel Jackpot' : 'Spinwheel Reguler';
+            addLogEntry(`${modeLabel} -> Hasil: ${wonSegment.label}`);
+
+            wheelOutcomeBox.classList.remove('hidden');
+            btnSpinWheel.classList.add('hidden');
+            btnCloseWheelDone.classList.remove('hidden');
+
+            if (wonSegment.isZonk) {
+                soundZonk();
+                wheelOutcomeText.textContent = 'ZONK! 😅';
+                wheelOutcomeText.className = 'text-2xl sm:text-3xl font-black text-rose-400';
+                wheelOutcomeSub.textContent = 'Yah, kurang beruntung kali ini. Terima kasih sudah berpartisipasi!';
+            } else {
+                soundWinJackpot();
+                launchConfetti(120);
+                wheelOutcomeText.textContent = `🎉 ${wonSegment.label.toUpperCase()}!`;
+                wheelOutcomeText.className = 'text-2xl sm:text-3xl font-black text-amber-300';
+                wheelOutcomeSub.textContent = 'Selamat! Tunjukkan layar ini ke panitia booth untuk mengambil hadiahmu.';
+            }
+        }
+
+        btnCloseWheelDone.addEventListener('click', () => {
+            spinwheelModal.classList.add('hidden');
+            spinwheelModal.classList.remove('flex');
+            resetStopwatch();
+        });
+
+        /**
+         * SISTEM KONFETI PERAYAAN
+         */
+        const confettiCanvas = document.getElementById('confettiCanvas');
+        const confettiCtx = confettiCanvas.getContext('2d');
+        let confettiParticles = [];
+        let confettiAnimId = null;
+
+        function resizeConfettiCanvas() {
+            confettiCanvas.width = window.innerWidth;
+            confettiCanvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeConfettiCanvas);
+        resizeConfettiCanvas();
+
+        function launchConfetti(count = 100) {
+            const colors = ['#ffd700', '#f59e0b', '#ffffff', '#e11d48', '#a855f7', '#34d399'];
+            for (let i = 0; i < count; i++) {
+                confettiParticles.push({
+                    x: Math.random() * confettiCanvas.width,
+                    y: -20 - Math.random() * 120,
+                    w: 7 + Math.random() * 7,
+                    h: 5 + Math.random() * 6,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    vx: (Math.random() - 0.5) * 5,
+                    vy: 2.5 + Math.random() * 4.5,
+                    rot: Math.random() * 360,
+                    vRot: (Math.random() - 0.5) * 10
+                });
+            }
+            if (!confettiAnimId) {
+                animateConfetti();
+            }
+        }
+
+        function animateConfetti() {
+            confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+            for (let i = confettiParticles.length - 1; i >= 0; i--) {
+                const p = confettiParticles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.rot += p.vRot;
+
+                confettiCtx.save();
+                confettiCtx.translate(p.x, p.y);
+                confettiCtx.rotate((p.rot * Math.PI) / 180);
+                confettiCtx.fillStyle = p.color;
+                confettiCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                confettiCtx.restore();
+
+                if (p.y > confettiCanvas.height + 30) {
+                    confettiParticles.splice(i, 1);
+                }
+            }
+
+            if (confettiParticles.length > 0) {
+                confettiAnimId = requestAnimationFrame(animateConfetti);
+            } else {
+                confettiAnimId = null;
+            }
+        }
+
+        /**
+         * KONTROL AUDIO MUTE / UNMUTE
+         */
+        const btnToggleAudio = document.getElementById('btnToggleAudio');
+        const iconAudioOn = document.getElementById('iconAudioOn');
+        const iconAudioOff = document.getElementById('iconAudioOff');
+
+        btnToggleAudio.addEventListener('click', () => {
+            isMuted = !isMuted;
+            if (isMuted) {
+                iconAudioOn.classList.add('hidden');
+                iconAudioOff.classList.remove('hidden');
+            } else {
+                iconAudioOn.classList.remove('hidden');
+                iconAudioOff.classList.add('hidden');
+                initAudio();
+                soundWheelTick();
+            }
+        });
+
+        /**
+         * MODAL PIN & PANEL KONFIGURASI ADMIN
+         */
+        const btnOpenSettings = document.getElementById('btnOpenSettings');
+        const pinModal = document.getElementById('pinModal');
+        const pinInput = document.getElementById('pinInput');
+        const pinErrorMsg = document.getElementById('pinErrorMsg');
+        const btnCancelPin = document.getElementById('btnCancelPin');
+        const btnSubmitPin = document.getElementById('btnSubmitPin');
+
+        const adminModal = document.getElementById('adminModal');
+        const btnCloseAdmin = document.getElementById('btnCloseAdmin');
+        const btnSaveAdmin = document.getElementById('btnSaveAdmin');
+        const btnResetDefault = document.getElementById('btnResetDefault');
+        const saveToast = document.getElementById('saveToast');
+
+        btnOpenSettings.addEventListener('click', () => {
+            if (isRunning) stopStopwatch();
+            pinInput.value = '';
+            pinErrorMsg.textContent = '';
+            pinModal.classList.remove('hidden');
+            pinModal.classList.add('flex');
+            setTimeout(() => pinInput.focus(), 80);
+        });
+
+        btnCancelPin.addEventListener('click', () => {
+            pinModal.classList.add('hidden');
+            pinModal.classList.remove('flex');
+        });
+
+        function verifyAdminPin() {
+            if (pinInput.value.trim() === ADMIN_PIN) {
+                pinModal.classList.add('hidden');
+                pinModal.classList.remove('flex');
+                openAdminPanel();
+            } else {
+                pinErrorMsg.textContent = 'PIN salah! Silakan coba lagi.';
+                pinInput.value = '';
+                pinInput.focus();
+            }
+        }
+
+        btnSubmitPin.addEventListener('click', verifyAdminPin);
+        pinInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') verifyAdminPin();
+        });
+
+        function openAdminPanel() {
+            // Isi field pengaturan dasar
+            document.getElementById('cfgTitle').value = config.title;
+            document.getElementById('cfgTargetSec').value = config.targetSec;
+            document.getElementById('cfgTargetMs').value = config.targetMs;
+            document.getElementById('cfgMsgJackpot').value = config.msgJackpot;
+            document.getElementById('cfgMsgRegular').value = config.msgRegular;
+            document.getElementById('cfgMsgFail').value = config.msgFail;
+
+            // Render tabel stok
+            const stockBody = document.getElementById('stockTableBody');
+            stockBody.innerHTML = '';
+            const allKeys = ['keychain_biggy', 'payung', 'pouch_kecil', 'keychain_big_kecil', 'zonk'];
+
+            allKeys.forEach((key) => {
+                const meta = ITEM_META[key];
+                const stockVal = Number(config.stocks[key] ?? 0);
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="py-2 px-2 font-semibold text-white flex items-center gap-2">
+                        <span class="w-3 h-3 rounded-full inline-block border border-amber-300" style="background:${meta.color}"></span>
+                        ${meta.label}
+                    </td>
+                    <td class="py-2 px-2">
+                        <input type="number" min="0" max="99999" data-stock-key="${key}" value="${stockVal}"
+                            class="admin-stock-input w-24 px-2.5 py-1 rounded-lg bg-[#14032b] border border-purple-700 text-amber-300 font-mono-timer font-bold focus:border-amber-400 focus:outline-none">
+                    </td>
+                    <td class="py-2 px-2 text-center">
+                        ${meta.isZonk
+                            ? '<span class="px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 text-[11px]">Selalu Aktif</span>'
+                            : (stockVal > 0
+                                ? '<span class="px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-500/40 text-[11px]">Tersedia</span>'
+                                : '<span class="px-2 py-0.5 rounded-full bg-rose-950 text-rose-300 border border-rose-500/40 text-[11px]">Habis (0)</span>')}
+                    </td>
+                `;
+                stockBody.appendChild(tr);
+            });
+
+            // Render input bobot Spinwheel Jackpot
+            const jackpotList = document.getElementById('jackpotWeightsList');
+            jackpotList.innerHTML = '';
+            ['keychain_biggy', 'payung', 'pouch_kecil', 'keychain_big_kecil', 'zonk'].forEach((key) => {
+                const meta = ITEM_META[key];
+                const wVal = Number(config.jackpotWeights[key] ?? 0);
+                const row = document.createElement('div');
+                row.className = 'flex items-center justify-between gap-2 text-xs';
+                row.innerHTML = `
+                    <span class="text-white font-medium">${meta.label}</span>
+                    <div class="flex items-center gap-1">
+                        <input type="number" min="0" max="100" step="1" data-jp-weight="${key}" value="${wVal}"
+                            class="admin-jp-weight w-16 text-right px-2 py-1 rounded-lg bg-purple-950 border border-purple-700 text-amber-300 font-mono-timer font-bold focus:border-amber-400 focus:outline-none">
+                        <span class="text-purple-300">%</span>
+                    </div>
+                `;
+                jackpotList.appendChild(row);
+            });
+
+            // Render input bobot Spinwheel Reguler
+            const regularList = document.getElementById('regularWeightsList');
+            regularList.innerHTML = '';
+            ['pouch_kecil', 'keychain_big_kecil', 'zonk'].forEach((key) => {
+                const meta = ITEM_META[key];
+                const wVal = Number(config.regularWeights[key] ?? 0);
+                const row = document.createElement('div');
+                row.className = 'flex items-center justify-between gap-2 text-xs';
+                row.innerHTML = `
+                    <span class="text-white font-medium">${meta.label}</span>
+                    <div class="flex items-center gap-1">
+                        <input type="number" min="0" max="100" step="1" data-reg-weight="${key}" value="${wVal}"
+                            class="admin-reg-weight w-16 text-right px-2 py-1 rounded-lg bg-purple-950 border border-purple-700 text-amber-300 font-mono-timer font-bold focus:border-amber-400 focus:outline-none">
+                        <span class="text-purple-300">%</span>
+                    </div>
+                `;
+                regularList.appendChild(row);
+            });
+
+            // Pasang listener kalkulasi total persentase real-time
+            document.querySelectorAll('.admin-jp-weight').forEach(el => el.addEventListener('input', updateAdminWeightTotals));
+            document.querySelectorAll('.admin-reg-weight').forEach(el => el.addEventListener('input', updateAdminWeightTotals));
+            updateAdminWeightTotals();
+
+            // Render Log Riwayat
+            renderPrizeLogsInAdmin();
+
+            adminModal.classList.remove('hidden');
+            adminModal.classList.add('flex');
+        }
+
+        function updateAdminWeightTotals() {
+            let jpSum = 0;
+            document.querySelectorAll('.admin-jp-weight').forEach(el => {
+                jpSum += Math.max(0, Number(el.value) || 0);
+            });
+            const jpTotalEl = document.getElementById('totalWeightJackpot');
+            jpTotalEl.textContent = `Total: ${jpSum}%`;
+            jpTotalEl.className = jpSum === 100
+                ? 'text-xs font-mono-timer font-bold text-emerald-400'
+                : 'text-xs font-mono-timer font-bold text-amber-400';
+
+            let regSum = 0;
+            document.querySelectorAll('.admin-reg-weight').forEach(el => {
+                regSum += Math.max(0, Number(el.value) || 0);
+            });
+            const regTotalEl = document.getElementById('totalWeightRegular');
+            regTotalEl.textContent = `Total: ${regSum}%`;
+            regTotalEl.className = regSum === 100
+                ? 'text-xs font-mono-timer font-bold text-emerald-400'
+                : 'text-xs font-mono-timer font-bold text-amber-400';
+        }
+
+        function renderPrizeLogsInAdmin() {
+            const container = document.getElementById('prizeLogsContainer');
+            if (!prizeLogs || prizeLogs.length === 0) {
+                container.innerHTML = '<p class="text-purple-400 italic">Belum ada aktivitas permainan tercatat.</p>';
+                return;
+            }
+            container.innerHTML = prizeLogs
+                .map(log => `<div class="text-purple-100 border-b border-purple-900/60 pb-1 last:border-none">${log}</div>`)
+                .join('');
+        }
+
+        document.getElementById('btnClearLogs').addEventListener('click', () => {
+            prizeLogs = [];
+            localStorage.removeItem(LOGS_KEY);
+            renderPrizeLogsInAdmin();
+        });
+
+        btnSaveAdmin.addEventListener('click', () => {
+            const newTitle = document.getElementById('cfgTitle').value.trim() || 'STOPWATCH CHALLENGE';
+            const newSec = Math.min(99, Math.max(0, parseInt(document.getElementById('cfgTargetSec').value, 10) || 0));
+            const newMs = Math.min(99, Math.max(0, parseInt(document.getElementById('cfgTargetMs').value, 10) || 0));
+
+            config.title = newTitle;
+            config.targetSec = newSec;
+            config.targetMs = newMs;
+            config.msgJackpot = document.getElementById('cfgMsgJackpot').value.trim() || DEFAULT_CONFIG.msgJackpot;
+            config.msgRegular = document.getElementById('cfgMsgRegular').value.trim() || DEFAULT_CONFIG.msgRegular;
+            config.msgFail = document.getElementById('cfgMsgFail').value.trim() || DEFAULT_CONFIG.msgFail;
+
+            document.querySelectorAll('.admin-stock-input').forEach(el => {
+                const k = el.getAttribute('data-stock-key');
+                config.stocks[k] = Math.max(0, parseInt(el.value, 10) || 0);
+            });
+
+            document.querySelectorAll('.admin-jp-weight').forEach(el => {
+                const k = el.getAttribute('data-jp-weight');
+                config.jackpotWeights[k] = Math.max(0, parseFloat(el.value) || 0);
+            });
+
+            document.querySelectorAll('.admin-reg-weight').forEach(el => {
+                const k = el.getAttribute('data-reg-weight');
+                config.regularWeights[k] = Math.max(0, parseFloat(el.value) || 0);
+            });
+
+            saveConfigToStorage();
+            applyConfigToUI();
+
+            // Refresh tampilan tabel stok agar badge status terbarui
+            openAdminPanel();
+
+            saveToast.classList.remove('opacity-0');
+            setTimeout(() => saveToast.classList.add('opacity-0'), 2000);
+        });
+
+        btnResetDefault.addEventListener('click', () => {
+            config = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+            saveConfigToStorage();
+            applyConfigToUI();
+            openAdminPanel();
+
+            saveToast.textContent = '↺ Direset ke Default!';
+            saveToast.classList.remove('opacity-0');
+            setTimeout(() => {
+                saveToast.classList.add('opacity-0');
+                saveToast.textContent = '✔ Tersimpan!';
+            }, 2200);
+        });
+
+        btnCloseAdmin.addEventListener('click', () => {
+            adminModal.classList.add('hidden');
+            adminModal.classList.remove('flex');
+        });
+
+        // Inisialisasi UI saat halaman pertama kali dibuka
+        applyConfigToUI();
+        renderTimerDisplay(0, 0);
+    </script>
+</body>
+</html>
